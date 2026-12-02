@@ -512,7 +512,7 @@ SEED_CURADDR    .equ SEED_HEXADDR - WIDTH               ; cursor row is just abo
 CURSOR_CHAR     .equ $56
 BLINK_LOOPS     .equ 190    ; loop passes per cursor toggle (4 toggles/s = 2 blinks/s), tune it
 KEY_DEBOUNCE    .equ 20     ; key-free passes required before SPACE is accepted again
-
+DIGIT_DELAY     .equ 25             ; 1..255, x16 T-states of pause after each hex character
 
 SeedEntry:
                 ; Work on a copy that starts from the current seed
@@ -662,12 +662,17 @@ putHex:
                 CALL    putNibble           ; high nibble
                 POP     AF                  ; fall through for low nibble
 putNibble:
-                AND     $0F                 ; 0..F -> '0'..'9','A'..'F' (DAA trick)
+                AND     $0F
                 ADD     A, $90
                 DAA
                 ADC     A, $40
                 DAA
                 LD      (DE), A
+
+                LD      A, DIGIT_DELAY      ; pause after each character write
+putNibDelay:    DEC     A                   ; 16 T per count
+                JR      NZ, putNibDelay
+                
                 INC     DE
                 RET
 
@@ -726,12 +731,12 @@ splashCopy:     LD      A, (HL)             ; copy text to screen
                 INC     DE
                 JR      splashCopy
 
-
+codeEnd:
 ; ---------------------------------------------------------------------------
 
 
         .segment "DATA"
-
+        .org codeEnd
 
 ; SplashData - splash screen content
 
