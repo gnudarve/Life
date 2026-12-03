@@ -53,14 +53,9 @@ RNDRESETTHRESH      .equ 1              ;Threshold for 0-255 random number to tr
 
 
         .segment "CODE"
-;       .org $0100
-;ROMPAC Code
         .org $C000
 
 Start:
-;                PUSH    IY                  ;Preserve IY for Sorcerfer Monitor integrity (it crashes on exit if we don't)
-
-
                 LD      HL, LFSRSeedInit    ; default seed: ROM -> RAM
                 LD      DE, LFSRSeed
                 LD      BC, 8
@@ -144,10 +139,6 @@ mainLoop_cont2:
 mainLoop_cont2a:
                 JP      mainLoop
 
-;exit_program:
-;                POP    IY                   ; Pop IY for Monitor integrity
-;                RET
-;ROMPAC Code
 exit_program:
                 CALL    $E1A2               ; IY = monitor workarea
                 JP      MONITOR_WARM
@@ -786,13 +777,11 @@ splashData:
                 .byte   0
                 .byte   $FF                 ; end of table
 
-;codeEnd:
 
-;ROMPAC Code
 ; Entry vectors at the top of the cartridge
         .segment "VECTORS"
         .org $D800
-vectorTop       .byte       0        
+vectorTop:       .byte       0        
         .org $DFFA
                 JP      Start           ; WARM start
                 JP      Start           ; COLD start
@@ -800,8 +789,6 @@ vectorTop       .byte       0
 ; ---------------------------------------------------------------------------
 
         .segment "DATA"
-;        .org codeEnd
-;ROMPAC Code
        .org $0100
 
 
