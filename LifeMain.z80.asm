@@ -52,7 +52,7 @@ RNDRESETTHRESH      .equ 1              ;Threshold for 0-255 random number to tr
 
 
         .segment "CODE"
-        .org $0000
+        .org $0100
 
                 PUSH    IY                  ;Preserve IY for Sorcerfer Monitor integrity (it crashes on exit if we don't)
                 CALL    CLEAR_SCREEN
@@ -672,7 +672,7 @@ putNibble:
                 LD      A, DIGIT_DELAY      ; pause after each character write
 putNibDelay:    DEC     A                   ; 16 T per count
                 JR      NZ, putNibDelay
-                
+
                 INC     DE
                 RET
 
@@ -733,7 +733,6 @@ splashCopy:     LD      A, (HL)             ; copy text to screen
 
 codeEnd:
 ; ---------------------------------------------------------------------------
-
 
         .segment "DATA"
         .org codeEnd

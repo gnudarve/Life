@@ -40,7 +40,7 @@ GENSBEFORERNDRESET  .equ 1333   ;Num gens before we start random reset check, mu
 RNDRESETTHRESH      .equ 1      ;Threshold for 0-255 random number to trigger reset
 
     .segment "CODE"
-    .org $0000
+    .org $0100
 
                 PUSH    IY                  ;preserve IY for monitor integrity
                 CALL    CLEAR_SCREEN

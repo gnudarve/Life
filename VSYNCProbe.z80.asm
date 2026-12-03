@@ -25,7 +25,7 @@ MONITOR_QUICKCK     .equ $E015
  
 
         .segment "CODE"
-        .org $0000
+        .org $0100
  
                 PUSH    IY
                 CALL    CLEAR_SCREEN

@@ -35,7 +35,7 @@ COL62_OFF           .equ WIDTH - 2
 COL63_OFF           .equ WIDTH - 1
 
     .segment "CODE"
-    .org $0000
+    .org $0100
 
 ; ================================================================
 ; initBoard
