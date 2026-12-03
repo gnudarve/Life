@@ -54,7 +54,14 @@ RNDRESETTHRESH      .equ 1              ;Threshold for 0-255 random number to tr
         .segment "CODE"
         .org $0100
 
+Start:
                 PUSH    IY                  ;Preserve IY for Sorcerfer Monitor integrity (it crashes on exit if we don't)
+
+                LD      HL, LFSRSeedInit    ; default seed: ROM -> RAM
+                LD      DE, LFSRSeed
+                LD      BC, 8
+                LDIR
+                
                 CALL    CLEAR_SCREEN
                 CALL    SplashText
                 CALL    SeedEntry
@@ -139,7 +146,6 @@ exit_program:
 
 
 ;***** Routines *****
-
 
 ;Evolve
 ; IX = src board
@@ -731,12 +737,13 @@ splashCopy:     LD      A, (HL)             ; copy text to screen
                 INC     DE
                 JR      splashCopy
 
-codeEnd:
+
 ; ---------------------------------------------------------------------------
+; ---- constants
 
-        .segment "DATA"
-        .org codeEnd
-
+LFSRSeedInit:
+                .byte   $2B,$C3,$84,$C2,$8D,$5D,$B1,$85
+                
 ; SplashData - splash screen content
 
 ; Each line in splashData is:  row byte, then the text, then a 0 terminator.
@@ -771,9 +778,18 @@ splashData:
                 .byte   0
                 .byte   $FF                 ; end of table
 
+
+               
+codeEnd:
+; ---------------------------------------------------------------------------
+
+        .segment "DATA"
+        .org codeEnd
+
+
 ; SeedEntry vars
 ; ---------------------------------------------------------------------------
-LFSRSeed:           .byte       $2B,$C3,$84,$C2,$8D,$5D,$B1,$85
+LFSRSeed:           .storage    SEED_LEN
 seedWork:           .storage    SEED_LEN
 seedIdx:            .byte       0
 cursorChar:         .byte       0

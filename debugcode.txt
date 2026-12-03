@@ -1,471 +1,480 @@
-$0100 fd e5         push iy
-$0102 cd 1c 03      call $031c
-$0105 cd 57 04      call $0457
-$0108 cd 6b 03      call $036b
-$010b cd 1c 03      call $031c
-$010e 21 b3 05      ld hl,$05b3
-$0111 06 1c         ld b,$1c
-$0113 c5            push bc
-$0114 06 40         ld b,$40
-$0116 cd 2a 03      call $032a
-$0119 fe 40         cp $40
-$011b 36 00         ld (hl),$00
-$011d d2 22 01      jp nc,$0122
-$0120 36 01         ld (hl),$01
-$0122 23            inc hl
-$0123 10 f1         djnz $0116
-$0125 c1            pop bc
-$0126 10 eb         djnz $0113
-$0128 21 00 00      ld hl,$0000
-$012b 22 b1 05      ld ($05b1),hl
-$012e 21 b3 05      ld hl,$05b3
-$0131 cd 00 03      call $0300
-$0134 cd 15 e0      call $e015
-$0137 28 08         jr z,$0141
-$0139 fe 1b         cp $1b
-$013b 28 d1         jr z,$010e
-$013d fe 03         cp $03
-$013f 28 4c         jr z,$018d
-$0141 dd 21 b3 05   ld ix,$05b3
-$0145 21 b3 0c      ld hl,$0cb3
-$0148 cd 90 01      call $0190
-$014b 11 35 05      ld de,$0535
-$014e b7            or a
-$014f ed 52         sbc hl,de
-$0151 da 5c 01      jp c,$015c
-$0154 cd 2a 03      call $032a
-$0157 fe 01         cp $01
-$0159 da 0e 01      jp c,$010e
-$015c 21 b3 0c      ld hl,$0cb3
-$015f cd 00 03      call $0300
-$0162 cd 15 e0      call $e015
-$0165 28 08         jr z,$016f
-$0167 fe 1b         cp $1b
-$0169 28 a3         jr z,$010e
-$016b fe 03         cp $03
-$016d 28 1e         jr z,$018d
-$016f dd 21 b3 0c   ld ix,$0cb3
-$0173 21 b3 05      ld hl,$05b3
-$0176 cd 90 01      call $0190
-$0179 11 35 05      ld de,$0535
-$017c b7            or a
-$017d ed 52         sbc hl,de
-$017f da 8a 01      jp c,$018a
-$0182 cd 2a 03      call $032a
-$0185 fe 01         cp $01
-$0187 da 0e 01      jp c,$010e
-$018a c3 2e 01      jp $012e
-$018d fd e1         pop iy
-$018f c9            ret
-$0190 dd e5         push ix
-$0192 dd e5         push ix
-$0194 fd e1         pop iy
-$0196 11 c0 06      ld de,$06c0
-$0199 fd 19         add iy,de
-$019b cd f2 01      call $01f2
-$019e 23            inc hl
-$019f dd 23         inc ix
-$01a1 fd 23         inc iy
-$01a3 06 3e         ld b,$3e
-$01a5 cd 2a 02      call $022a
-$01a8 23            inc hl
-$01a9 dd 23         inc ix
-$01ab fd 23         inc iy
-$01ad 10 f6         djnz $01a5
-$01af cd 0e 02      call $020e
-$01b2 23            inc hl
-$01b3 dd 23         inc ix
-$01b5 06 1a         ld b,$1a
-$01b7 c5            push bc
-$01b8 cd 9a 02      call $029a
-$01bb 23            inc hl
-$01bc dd 23         inc ix
-$01be 06 3e         ld b,$3e
-$01c0 cd d2 02      call $02d2
-$01c3 23            inc hl
-$01c4 dd 23         inc ix
-$01c6 10 f8         djnz $01c0
-$01c8 cd b6 02      call $02b6
-$01cb 23            inc hl
-$01cc dd 23         inc ix
-$01ce c1            pop bc
-$01cf 10 e6         djnz $01b7
-$01d1 fd e1         pop iy
-$01d3 cd 46 02      call $0246
-$01d6 23            inc hl
-$01d7 dd 23         inc ix
-$01d9 fd 23         inc iy
-$01db 06 3e         ld b,$3e
-$01dd cd 7e 02      call $027e
-$01e0 23            inc hl
-$01e1 dd 23         inc ix
-$01e3 fd 23         inc iy
-$01e5 10 f6         djnz $01dd
-$01e7 cd 62 02      call $0262
-$01ea 2a b1 05      ld hl,($05b1)
-$01ed 23            inc hl
-$01ee 22 b1 05      ld ($05b1),hl
-$01f1 c9            ret
-$01f2 af            xor a
-$01f3 fd 86 3f      add a,(iy+$3f)
-$01f6 fd 86 00      add a,(iy+$00)
-$01f9 fd 86 01      add a,(iy+$01)
-$01fc dd 86 3f      add a,(ix+$3f)
-$01ff dd 86 01      add a,(ix+$01)
-$0202 dd 86 7f      add a,(ix+$7f)
-$0205 dd 86 40      add a,(ix+$40)
-$0208 dd 86 41      add a,(ix+$41)
-$020b c3 eb 02      jp $02eb
-$020e af            xor a
-$020f fd 86 ff      add a,(iy+$ff)
-$0212 fd 86 00      add a,(iy+$00)
-$0215 fd 86 c1      add a,(iy+$c1)
-$0218 dd 86 ff      add a,(ix+$ff)
-$021b dd 86 c1      add a,(ix+$c1)
-$021e dd 86 3f      add a,(ix+$3f)
-$0221 dd 86 40      add a,(ix+$40)
-$0224 dd 86 01      add a,(ix+$01)
-$0227 c3 eb 02      jp $02eb
-$022a af            xor a
-$022b fd 86 ff      add a,(iy+$ff)
-$022e fd 86 00      add a,(iy+$00)
-$0231 fd 86 01      add a,(iy+$01)
-$0234 dd 86 ff      add a,(ix+$ff)
-$0237 dd 86 01      add a,(ix+$01)
-$023a dd 86 3f      add a,(ix+$3f)
-$023d dd 86 40      add a,(ix+$40)
-$0240 dd 86 41      add a,(ix+$41)
-$0243 c3 eb 02      jp $02eb
-$0246 af            xor a
-$0247 dd 86 ff      add a,(ix+$ff)
-$024a dd 86 c0      add a,(ix+$c0)
-$024d dd 86 c1      add a,(ix+$c1)
-$0250 dd 86 3f      add a,(ix+$3f)
-$0253 dd 86 01      add a,(ix+$01)
-$0256 fd 86 3f      add a,(iy+$3f)
-$0259 fd 86 00      add a,(iy+$00)
-$025c fd 86 01      add a,(iy+$01)
-$025f c3 eb 02      jp $02eb
-$0262 af            xor a
-$0263 dd 86 bf      add a,(ix+$bf)
-$0266 dd 86 c0      add a,(ix+$c0)
-$0269 dd 86 81      add a,(ix+$81)
-$026c dd 86 ff      add a,(ix+$ff)
-$026f dd 86 c1      add a,(ix+$c1)
-$0272 fd 86 ff      add a,(iy+$ff)
-$0275 fd 86 00      add a,(iy+$00)
-$0278 fd 86 c1      add a,(iy+$c1)
-$027b c3 eb 02      jp $02eb
-$027e af            xor a
-$027f dd 86 bf      add a,(ix+$bf)
-$0282 dd 86 c0      add a,(ix+$c0)
-$0285 dd 86 c1      add a,(ix+$c1)
-$0288 dd 86 ff      add a,(ix+$ff)
-$028b dd 86 01      add a,(ix+$01)
-$028e fd 86 ff      add a,(iy+$ff)
-$0291 fd 86 00      add a,(iy+$00)
-$0294 fd 86 01      add a,(iy+$01)
-$0297 c3 eb 02      jp $02eb
-$029a af            xor a
-$029b dd 86 ff      add a,(ix+$ff)
-$029e dd 86 c0      add a,(ix+$c0)
-$02a1 dd 86 c1      add a,(ix+$c1)
-$02a4 dd 86 3f      add a,(ix+$3f)
-$02a7 dd 86 01      add a,(ix+$01)
-$02aa dd 86 7f      add a,(ix+$7f)
-$02ad dd 86 40      add a,(ix+$40)
-$02b0 dd 86 41      add a,(ix+$41)
-$02b3 c3 eb 02      jp $02eb
-$02b6 af            xor a
-$02b7 dd 86 bf      add a,(ix+$bf)
-$02ba dd 86 c0      add a,(ix+$c0)
-$02bd dd 86 81      add a,(ix+$81)
-$02c0 dd 86 ff      add a,(ix+$ff)
-$02c3 dd 86 c1      add a,(ix+$c1)
-$02c6 dd 86 3f      add a,(ix+$3f)
-$02c9 dd 86 40      add a,(ix+$40)
-$02cc dd 86 01      add a,(ix+$01)
-$02cf c3 eb 02      jp $02eb
-$02d2 af            xor a
-$02d3 dd 86 bf      add a,(ix+$bf)
-$02d6 dd 86 c0      add a,(ix+$c0)
-$02d9 dd 86 c1      add a,(ix+$c1)
-$02dc dd 86 ff      add a,(ix+$ff)
-$02df dd 86 01      add a,(ix+$01)
-$02e2 dd 86 3f      add a,(ix+$3f)
-$02e5 dd 86 40      add a,(ix+$40)
-$02e8 dd 86 41      add a,(ix+$41)
-$02eb fe 03         cp $03
-$02ed 28 0e         jr z,$02fd
-$02ef 30 04         jr nc,$02f5
-$02f1 fe 02         cp $02
-$02f3 28 03         jr z,$02f8
-$02f5 36 00         ld (hl),$00
-$02f7 c9            ret
-$02f8 dd 7e 00      ld a,(ix+$00)
-$02fb 77            ld (hl),a
-$02fc c9            ret
-$02fd 36 01         ld (hl),$01
-$02ff c9            ret
-$0300 11 c0 f0      ld de,$f0c0
-$0303 06 1c         ld b,$1c
-$0305 c5            push bc
-$0306 06 40         ld b,$40
-$0308 7e            ld a,(hl)
-$0309 a7            and a
-$030a 28 05         jr z,$0311
-$030c 3e 84         ld a,$84
-$030e c3 13 03      jp $0313
-$0311 3e 20         ld a,$20
-$0313 12            ld (de),a
-$0314 13            inc de
-$0315 23            inc hl
-$0316 10 f0         djnz $0308
-$0318 c1            pop bc
-$0319 10 ea         djnz $0305
-$031b c9            ret
-$031c 21 80 f0      ld hl,$f080
-$031f 11 81 f0      ld de,$f081
-$0322 01 7f 07      ld bc,$077f
-$0325 36 20         ld (hl),$20
-$0327 ed b0         ldir
-$0329 c9            ret
-$032a e5            push hl
-$032b c5            push bc
-$032c 21 a0 05      ld hl,$05a0
-$032f 5e            ld e,(hl)
-$0330 23            inc hl
-$0331 56            ld d,(hl)
-$0332 23            inc hl
-$0333 4e            ld c,(hl)
-$0334 23            inc hl
-$0335 7e            ld a,(hl)
-$0336 47            ld b,a
-$0337 cb 13         rl e
-$0339 cb 12         rl d
-$033b cb 11         rl c
-$033d 17            rla
-$033e cb 13         rl e
-$0340 cb 12         rl d
-$0342 cb 11         rl c
-$0344 17            rla
-$0345 cb 13         rl e
-$0347 cb 12         rl d
-$0349 cb 11         rl c
-$034b 17            rla
-$034c 67            ld h,a
-$034d cb 13         rl e
-$034f cb 12         rl d
-$0351 cb 11         rl c
-$0353 17            rla
-$0354 a8            xor b
-$0355 cb 13         rl e
-$0357 cb 12         rl d
-$0359 ac            xor h
-$035a a9            xor c
-$035b aa            xor d
-$035c 21 a2 05      ld hl,$05a2
-$035f 11 a3 05      ld de,$05a3
-$0362 01 07 00      ld bc,$0007
-$0365 ed b8         lddr
-$0367 12            ld (de),a
-$0368 c1            pop bc
-$0369 e1            pop hl
-$036a c9            ret
-$036b 21 9c 05      ld hl,$059c
-$036e 11 a4 05      ld de,$05a4
-$0371 01 08 00      ld bc,$0008
-$0374 ed b0         ldir
-$0376 af            xor a
-$0377 32 ac 05      ld ($05ac),a
-$037a 32 b0 05      ld ($05b0),a
-$037d 21 be 00      ld hl,$00be
-$0380 22 ae 05      ld ($05ae),hl
-$0383 3e 56         ld a,$56
-$0385 32 ad 05      ld ($05ad),a
-$0388 cd 2a 04      call $042a
-$038b 21 a4 05      ld hl,$05a4
-$038e 11 54 f4      ld de,$f454
-$0391 3a ac 05      ld a,($05ac)
-$0394 4f            ld c,a
-$0395 06 00         ld b,$00
-$0397 78            ld a,b
-$0398 b9            cp c
-$0399 38 01         jr c,$039c
-$039b 34            inc (hl)
-$039c 7e            ld a,(hl)
-$039d cd 3e 04      call $043e
-$03a0 13            inc de
-$03a1 23            inc hl
-$03a2 04            inc b
-$03a3 78            ld a,b
-$03a4 fe 08         cp $08
-$03a6 20 ef         jr nz,$0397
-$03a8 2a ae 05      ld hl,($05ae)
-$03ab 2b            dec hl
-$03ac 7c            ld a,h
-$03ad b5            or l
-$03ae 20 14         jr nz,$03c4
-$03b0 3a ad 05      ld a,($05ad)
-$03b3 fe 20         cp $20
-$03b5 3e 56         ld a,$56
-$03b7 28 02         jr z,$03bb
-$03b9 3e 20         ld a,$20
-$03bb 32 ad 05      ld ($05ad),a
-$03be cd 2a 04      call $042a
-$03c1 21 be 00      ld hl,$00be
-$03c4 22 ae 05      ld ($05ae),hl
-$03c7 cd 15 e0      call $e015
-$03ca 28 13         jr z,$03df
-$03cc 47            ld b,a
-$03cd 3a b0 05      ld a,($05b0)
-$03d0 b7            or a
-$03d1 3e 14         ld a,$14
-$03d3 32 b0 05      ld ($05b0),a
-$03d6 20 b3         jr nz,$038b
-$03d8 78            ld a,b
-$03d9 fe 1b         cp $1b
-$03db 20 ae         jr nz,$038b
-$03dd 18 0c         jr $03eb
-$03df 3a b0 05      ld a,($05b0)
-$03e2 b7            or a
-$03e3 28 a6         jr z,$038b
-$03e5 3d            dec a
-$03e6 32 b0 05      ld ($05b0),a
-$03e9 18 a0         jr $038b
-$03eb 3e 20         ld a,$20
-$03ed 32 ad 05      ld ($05ad),a
-$03f0 cd 2a 04      call $042a
-$03f3 3a ac 05      ld a,($05ac)
-$03f6 3c            inc a
-$03f7 32 ac 05      ld ($05ac),a
-$03fa fe 08         cp $08
-$03fc 28 11         jr z,$040f
-$03fe 3e 56         ld a,$56
-$0400 32 ad 05      ld ($05ad),a
-$0403 cd 2a 04      call $042a
-$0406 21 be 00      ld hl,$00be
-$0409 22 ae 05      ld ($05ae),hl
-$040c c3 8b 03      jp $038b
-$040f 21 a4 05      ld hl,$05a4
-$0412 06 08         ld b,$08
-$0414 af            xor a
-$0415 b6            or (hl)
-$0416 23            inc hl
-$0417 10 fc         djnz $0415
-$0419 28 0b         jr z,$0426
-$041b 21 a4 05      ld hl,$05a4
-$041e 11 9c 05      ld de,$059c
-$0421 01 08 00      ld bc,$0008
-$0424 ed b0         ldir
-$0426 cd 1c 03      call $031c
-$0429 c9            ret
-$042a 3a ac 05      ld a,($05ac)
-$042d 5f            ld e,a
-$042e 87            add a,a
-$042f 83            add a,e
-$0430 5f            ld e,a
-$0431 16 00         ld d,$00
-$0433 21 14 f4      ld hl,$f414
-$0436 19            add hl,de
-$0437 3a ad 05      ld a,($05ad)
-$043a 77            ld (hl),a
-$043b 23            inc hl
-$043c 77            ld (hl),a
-$043d c9            ret
-$043e f5            push af
-$043f 0f            rrca
-$0440 0f            rrca
-$0441 0f            rrca
-$0442 0f            rrca
-$0443 cd 47 04      call $0447
-$0446 f1            pop af
-$0447 e6 0f         and $0f
-$0449 c6 90         add a,$90
-$044b 27            daa
-$044c ce 40         adc a,$40
-$044e 27            daa
-$044f 12            ld (de),a
-$0450 3e 19         ld a,$19
-$0452 3d            dec a
-$0453 20 fd         jr nz,$0452
-$0455 13            inc de
-$0456 c9            ret
-$0457 21 91 04      ld hl,$0491
-$045a 7e            ld a,(hl)
-$045b fe ff         cp $ff
-$045d c8            ret z
-$045e 23            inc hl
-$045f 57            ld d,a
-$0460 1e 00         ld e,$00
-$0462 cb 3a         srl d
-$0464 cb 1b         rr e
-$0466 cb 3a         srl d
-$0468 cb 1b         rr e
-$046a e5            push hl
-$046b 06 00         ld b,$00
-$046d 7e            ld a,(hl)
-$046e b7            or a
-$046f 28 04         jr z,$0475
-$0471 04            inc b
-$0472 23            inc hl
-$0473 18 f8         jr $046d
-$0475 e1            pop hl
-$0476 3e 40         ld a,$40
-$0478 90            sub b
-$0479 cb 3f         srl a
-$047b 83            add a,e
-$047c 5f            ld e,a
-$047d 7a            ld a,d
-$047e ce 00         adc a,$00
-$0480 57            ld d,a
-$0481 e5            push hl
-$0482 21 80 f0      ld hl,$f080
-$0485 19            add hl,de
-$0486 eb            ex de,hl
-$0487 e1            pop hl
-$0488 7e            ld a,(hl)
-$0489 23            inc hl
-$048a b7            or a
-$048b 28 cd         jr z,$045a
-$048d 12            ld (de),a
-$048e 13            inc de
-$048f 18 f7         jr $0488
+$c000 21 9d c3      ld hl,$c39d
+$c003 11 00 01      ld de,$0100
+$c006 01 08 00      ld bc,$0008
+$c009 ed b0         ldir
+$c00b cd 28 c2      call $c228
+$c00e cd 63 c3      call $c363
+$c011 cd 77 c2      call $c277
+$c014 cd 28 c2      call $c228
+$c017 21 19 01      ld hl,$0119
+$c01a 06 1c         ld b,$1c
+$c01c c5            push bc
+$c01d 06 40         ld b,$40
+$c01f cd 36 c2      call $c236
+$c022 fe 40         cp $40
+$c024 36 00         ld (hl),$00
+$c026 d2 2b c0      jp nc,$c02b
+$c029 36 01         ld (hl),$01
+$c02b 23            inc hl
+$c02c 10 f1         djnz $c01f
+$c02e c1            pop bc
+$c02f 10 eb         djnz $c01c
+$c031 21 00 00      ld hl,$0000
+$c034 22 17 01      ld ($0117),hl
+$c037 21 19 01      ld hl,$0119
+$c03a cd 0c c2      call $c20c
+$c03d cd 15 e0      call $e015
+$c040 28 08         jr z,$c04a
+$c042 fe 1b         cp $1b
+$c044 28 d1         jr z,$c017
+$c046 fe 03         cp $03
+$c048 28 4c         jr z,$c096
+$c04a dd 21 19 01   ld ix,$0119
+$c04e 21 19 08      ld hl,$0819
+$c051 cd 9c c0      call $c09c
+$c054 11 35 05      ld de,$0535
+$c057 b7            or a
+$c058 ed 52         sbc hl,de
+$c05a da 65 c0      jp c,$c065
+$c05d cd 36 c2      call $c236
+$c060 fe 01         cp $01
+$c062 da 17 c0      jp c,$c017
+$c065 21 19 08      ld hl,$0819
+$c068 cd 0c c2      call $c20c
+$c06b cd 15 e0      call $e015
+$c06e 28 08         jr z,$c078
+$c070 fe 1b         cp $1b
+$c072 28 a3         jr z,$c017
+$c074 fe 03         cp $03
+$c076 28 1e         jr z,$c096
+$c078 dd 21 19 08   ld ix,$0819
+$c07c 21 19 01      ld hl,$0119
+$c07f cd 9c c0      call $c09c
+$c082 11 35 05      ld de,$0535
+$c085 b7            or a
+$c086 ed 52         sbc hl,de
+$c088 da 93 c0      jp c,$c093
+$c08b cd 36 c2      call $c236
+$c08e fe 01         cp $01
+$c090 da 17 c0      jp c,$c017
+$c093 c3 37 c0      jp $c037
+$c096 cd a2 e1      call $e1a2
+$c099 c3 03 e0      jp $e003
+$c09c dd e5         push ix
+$c09e dd e5         push ix
+$c0a0 fd e1         pop iy
+$c0a2 11 c0 06      ld de,$06c0
+$c0a5 fd 19         add iy,de
+$c0a7 cd fe c0      call $c0fe
+$c0aa 23            inc hl
+$c0ab dd 23         inc ix
+$c0ad fd 23         inc iy
+$c0af 06 3e         ld b,$3e
+$c0b1 cd 36 c1      call $c136
+$c0b4 23            inc hl
+$c0b5 dd 23         inc ix
+$c0b7 fd 23         inc iy
+$c0b9 10 f6         djnz $c0b1
+$c0bb cd 1a c1      call $c11a
+$c0be 23            inc hl
+$c0bf dd 23         inc ix
+$c0c1 06 1a         ld b,$1a
+$c0c3 c5            push bc
+$c0c4 cd a6 c1      call $c1a6
+$c0c7 23            inc hl
+$c0c8 dd 23         inc ix
+$c0ca 06 3e         ld b,$3e
+$c0cc cd de c1      call $c1de
+$c0cf 23            inc hl
+$c0d0 dd 23         inc ix
+$c0d2 10 f8         djnz $c0cc
+$c0d4 cd c2 c1      call $c1c2
+$c0d7 23            inc hl
+$c0d8 dd 23         inc ix
+$c0da c1            pop bc
+$c0db 10 e6         djnz $c0c3
+$c0dd fd e1         pop iy
+$c0df cd 52 c1      call $c152
+$c0e2 23            inc hl
+$c0e3 dd 23         inc ix
+$c0e5 fd 23         inc iy
+$c0e7 06 3e         ld b,$3e
+$c0e9 cd 8a c1      call $c18a
+$c0ec 23            inc hl
+$c0ed dd 23         inc ix
+$c0ef fd 23         inc iy
+$c0f1 10 f6         djnz $c0e9
+$c0f3 cd 6e c1      call $c16e
+$c0f6 2a 17 01      ld hl,($0117)
+$c0f9 23            inc hl
+$c0fa 22 17 01      ld ($0117),hl
+$c0fd c9            ret
+$c0fe af            xor a
+$c0ff fd 86 3f      add a,(iy+$3f)
+$c102 fd 86 00      add a,(iy+$00)
+$c105 fd 86 01      add a,(iy+$01)
+$c108 dd 86 3f      add a,(ix+$3f)
+$c10b dd 86 01      add a,(ix+$01)
+$c10e dd 86 7f      add a,(ix+$7f)
+$c111 dd 86 40      add a,(ix+$40)
+$c114 dd 86 41      add a,(ix+$41)
+$c117 c3 f7 c1      jp $c1f7
+$c11a af            xor a
+$c11b fd 86 ff      add a,(iy+$ff)
+$c11e fd 86 00      add a,(iy+$00)
+$c121 fd 86 c1      add a,(iy+$c1)
+$c124 dd 86 ff      add a,(ix+$ff)
+$c127 dd 86 c1      add a,(ix+$c1)
+$c12a dd 86 3f      add a,(ix+$3f)
+$c12d dd 86 40      add a,(ix+$40)
+$c130 dd 86 01      add a,(ix+$01)
+$c133 c3 f7 c1      jp $c1f7
+$c136 af            xor a
+$c137 fd 86 ff      add a,(iy+$ff)
+$c13a fd 86 00      add a,(iy+$00)
+$c13d fd 86 01      add a,(iy+$01)
+$c140 dd 86 ff      add a,(ix+$ff)
+$c143 dd 86 01      add a,(ix+$01)
+$c146 dd 86 3f      add a,(ix+$3f)
+$c149 dd 86 40      add a,(ix+$40)
+$c14c dd 86 41      add a,(ix+$41)
+$c14f c3 f7 c1      jp $c1f7
+$c152 af            xor a
+$c153 dd 86 ff      add a,(ix+$ff)
+$c156 dd 86 c0      add a,(ix+$c0)
+$c159 dd 86 c1      add a,(ix+$c1)
+$c15c dd 86 3f      add a,(ix+$3f)
+$c15f dd 86 01      add a,(ix+$01)
+$c162 fd 86 3f      add a,(iy+$3f)
+$c165 fd 86 00      add a,(iy+$00)
+$c168 fd 86 01      add a,(iy+$01)
+$c16b c3 f7 c1      jp $c1f7
+$c16e af            xor a
+$c16f dd 86 bf      add a,(ix+$bf)
+$c172 dd 86 c0      add a,(ix+$c0)
+$c175 dd 86 81      add a,(ix+$81)
+$c178 dd 86 ff      add a,(ix+$ff)
+$c17b dd 86 c1      add a,(ix+$c1)
+$c17e fd 86 ff      add a,(iy+$ff)
+$c181 fd 86 00      add a,(iy+$00)
+$c184 fd 86 c1      add a,(iy+$c1)
+$c187 c3 f7 c1      jp $c1f7
+$c18a af            xor a
+$c18b dd 86 bf      add a,(ix+$bf)
+$c18e dd 86 c0      add a,(ix+$c0)
+$c191 dd 86 c1      add a,(ix+$c1)
+$c194 dd 86 ff      add a,(ix+$ff)
+$c197 dd 86 01      add a,(ix+$01)
+$c19a fd 86 ff      add a,(iy+$ff)
+$c19d fd 86 00      add a,(iy+$00)
+$c1a0 fd 86 01      add a,(iy+$01)
+$c1a3 c3 f7 c1      jp $c1f7
+$c1a6 af            xor a
+$c1a7 dd 86 ff      add a,(ix+$ff)
+$c1aa dd 86 c0      add a,(ix+$c0)
+$c1ad dd 86 c1      add a,(ix+$c1)
+$c1b0 dd 86 3f      add a,(ix+$3f)
+$c1b3 dd 86 01      add a,(ix+$01)
+$c1b6 dd 86 7f      add a,(ix+$7f)
+$c1b9 dd 86 40      add a,(ix+$40)
+$c1bc dd 86 41      add a,(ix+$41)
+$c1bf c3 f7 c1      jp $c1f7
+$c1c2 af            xor a
+$c1c3 dd 86 bf      add a,(ix+$bf)
+$c1c6 dd 86 c0      add a,(ix+$c0)
+$c1c9 dd 86 81      add a,(ix+$81)
+$c1cc dd 86 ff      add a,(ix+$ff)
+$c1cf dd 86 c1      add a,(ix+$c1)
+$c1d2 dd 86 3f      add a,(ix+$3f)
+$c1d5 dd 86 40      add a,(ix+$40)
+$c1d8 dd 86 01      add a,(ix+$01)
+$c1db c3 f7 c1      jp $c1f7
+$c1de af            xor a
+$c1df dd 86 bf      add a,(ix+$bf)
+$c1e2 dd 86 c0      add a,(ix+$c0)
+$c1e5 dd 86 c1      add a,(ix+$c1)
+$c1e8 dd 86 ff      add a,(ix+$ff)
+$c1eb dd 86 01      add a,(ix+$01)
+$c1ee dd 86 3f      add a,(ix+$3f)
+$c1f1 dd 86 40      add a,(ix+$40)
+$c1f4 dd 86 41      add a,(ix+$41)
+$c1f7 fe 03         cp $03
+$c1f9 28 0e         jr z,$c209
+$c1fb 30 04         jr nc,$c201
+$c1fd fe 02         cp $02
+$c1ff 28 03         jr z,$c204
+$c201 36 00         ld (hl),$00
+$c203 c9            ret
+$c204 dd 7e 00      ld a,(ix+$00)
+$c207 77            ld (hl),a
+$c208 c9            ret
+$c209 36 01         ld (hl),$01
+$c20b c9            ret
+$c20c 11 c0 f0      ld de,$f0c0
+$c20f 06 1c         ld b,$1c
+$c211 c5            push bc
+$c212 06 40         ld b,$40
+$c214 7e            ld a,(hl)
+$c215 a7            and a
+$c216 28 05         jr z,$c21d
+$c218 3e 84         ld a,$84
+$c21a c3 1f c2      jp $c21f
+$c21d 3e 20         ld a,$20
+$c21f 12            ld (de),a
+$c220 13            inc de
+$c221 23            inc hl
+$c222 10 f0         djnz $c214
+$c224 c1            pop bc
+$c225 10 ea         djnz $c211
+$c227 c9            ret
+$c228 21 80 f0      ld hl,$f080
+$c22b 11 81 f0      ld de,$f081
+$c22e 01 7f 07      ld bc,$077f
+$c231 36 20         ld (hl),$20
+$c233 ed b0         ldir
+$c235 c9            ret
+$c236 e5            push hl
+$c237 c5            push bc
+$c238 21 04 01      ld hl,$0104
+$c23b 5e            ld e,(hl)
+$c23c 23            inc hl
+$c23d 56            ld d,(hl)
+$c23e 23            inc hl
+$c23f 4e            ld c,(hl)
+$c240 23            inc hl
+$c241 7e            ld a,(hl)
+$c242 47            ld b,a
+$c243 cb 13         rl e
+$c245 cb 12         rl d
+$c247 cb 11         rl c
+$c249 17            rla
+$c24a cb 13         rl e
+$c24c cb 12         rl d
+$c24e cb 11         rl c
+$c250 17            rla
+$c251 cb 13         rl e
+$c253 cb 12         rl d
+$c255 cb 11         rl c
+$c257 17            rla
+$c258 67            ld h,a
+$c259 cb 13         rl e
+$c25b cb 12         rl d
+$c25d cb 11         rl c
+$c25f 17            rla
+$c260 a8            xor b
+$c261 cb 13         rl e
+$c263 cb 12         rl d
+$c265 ac            xor h
+$c266 a9            xor c
+$c267 aa            xor d
+$c268 21 06 01      ld hl,$0106
+$c26b 11 07 01      ld de,$0107
+$c26e 01 07 00      ld bc,$0007
+$c271 ed b8         lddr
+$c273 12            ld (de),a
+$c274 c1            pop bc
+$c275 e1            pop hl
+$c276 c9            ret
+$c277 21 00 01      ld hl,$0100
+$c27a 11 08 01      ld de,$0108
+$c27d 01 08 00      ld bc,$0008
+$c280 ed b0         ldir
+$c282 af            xor a
+$c283 32 10 01      ld ($0110),a
+$c286 32 14 01      ld ($0114),a
+$c289 21 be 00      ld hl,$00be
+$c28c 22 12 01      ld ($0112),hl
+$c28f 3e 56         ld a,$56
+$c291 32 11 01      ld ($0111),a
+$c294 cd 36 c3      call $c336
+$c297 21 08 01      ld hl,$0108
+$c29a 11 54 f4      ld de,$f454
+$c29d 3a 10 01      ld a,($0110)
+$c2a0 4f            ld c,a
+$c2a1 06 00         ld b,$00
+$c2a3 78            ld a,b
+$c2a4 b9            cp c
+$c2a5 38 01         jr c,$c2a8
+$c2a7 34            inc (hl)
+$c2a8 7e            ld a,(hl)
+$c2a9 cd 4a c3      call $c34a
+$c2ac 13            inc de
+$c2ad 23            inc hl
+$c2ae 04            inc b
+$c2af 78            ld a,b
+$c2b0 fe 08         cp $08
+$c2b2 20 ef         jr nz,$c2a3
+$c2b4 2a 12 01      ld hl,($0112)
+$c2b7 2b            dec hl
+$c2b8 7c            ld a,h
+$c2b9 b5            or l
+$c2ba 20 14         jr nz,$c2d0
+$c2bc 3a 11 01      ld a,($0111)
+$c2bf fe 20         cp $20
+$c2c1 3e 56         ld a,$56
+$c2c3 28 02         jr z,$c2c7
+$c2c5 3e 20         ld a,$20
+$c2c7 32 11 01      ld ($0111),a
+$c2ca cd 36 c3      call $c336
+$c2cd 21 be 00      ld hl,$00be
+$c2d0 22 12 01      ld ($0112),hl
+$c2d3 cd 15 e0      call $e015
+$c2d6 28 13         jr z,$c2eb
+$c2d8 47            ld b,a
+$c2d9 3a 14 01      ld a,($0114)
+$c2dc b7            or a
+$c2dd 3e 14         ld a,$14
+$c2df 32 14 01      ld ($0114),a
+$c2e2 20 b3         jr nz,$c297
+$c2e4 78            ld a,b
+$c2e5 fe 1b         cp $1b
+$c2e7 20 ae         jr nz,$c297
+$c2e9 18 0c         jr $c2f7
+$c2eb 3a 14 01      ld a,($0114)
+$c2ee b7            or a
+$c2ef 28 a6         jr z,$c297
+$c2f1 3d            dec a
+$c2f2 32 14 01      ld ($0114),a
+$c2f5 18 a0         jr $c297
+$c2f7 3e 20         ld a,$20
+$c2f9 32 11 01      ld ($0111),a
+$c2fc cd 36 c3      call $c336
+$c2ff 3a 10 01      ld a,($0110)
+$c302 3c            inc a
+$c303 32 10 01      ld ($0110),a
+$c306 fe 08         cp $08
+$c308 28 11         jr z,$c31b
+$c30a 3e 56         ld a,$56
+$c30c 32 11 01      ld ($0111),a
+$c30f cd 36 c3      call $c336
+$c312 21 be 00      ld hl,$00be
+$c315 22 12 01      ld ($0112),hl
+$c318 c3 97 c2      jp $c297
+$c31b 21 08 01      ld hl,$0108
+$c31e 06 08         ld b,$08
+$c320 af            xor a
+$c321 b6            or (hl)
+$c322 23            inc hl
+$c323 10 fc         djnz $c321
+$c325 28 0b         jr z,$c332
+$c327 21 08 01      ld hl,$0108
+$c32a 11 00 01      ld de,$0100
+$c32d 01 08 00      ld bc,$0008
+$c330 ed b0         ldir
+$c332 cd 28 c2      call $c228
+$c335 c9            ret
+$c336 3a 10 01      ld a,($0110)
+$c339 5f            ld e,a
+$c33a 87            add a,a
+$c33b 83            add a,e
+$c33c 5f            ld e,a
+$c33d 16 00         ld d,$00
+$c33f 21 14 f4      ld hl,$f414
+$c342 19            add hl,de
+$c343 3a 11 01      ld a,($0111)
+$c346 77            ld (hl),a
+$c347 23            inc hl
+$c348 77            ld (hl),a
+$c349 c9            ret
+$c34a f5            push af
+$c34b 0f            rrca
+$c34c 0f            rrca
+$c34d 0f            rrca
+$c34e 0f            rrca
+$c34f cd 53 c3      call $c353
+$c352 f1            pop af
+$c353 e6 0f         and $0f
+$c355 c6 90         add a,$90
+$c357 27            daa
+$c358 ce 40         adc a,$40
+$c35a 27            daa
+$c35b 12            ld (de),a
+$c35c 3e 19         ld a,$19
+$c35e 3d            dec a
+$c35f 20 fd         jr nz,$c35e
+$c361 13            inc de
+$c362 c9            ret
+$c363 21 a5 c3      ld hl,$c3a5
+$c366 7e            ld a,(hl)
+$c367 fe ff         cp $ff
+$c369 c8            ret z
+$c36a 23            inc hl
+$c36b 57            ld d,a
+$c36c 1e 00         ld e,$00
+$c36e cb 3a         srl d
+$c370 cb 1b         rr e
+$c372 cb 3a         srl d
+$c374 cb 1b         rr e
+$c376 e5            push hl
+$c377 06 00         ld b,$00
+$c379 7e            ld a,(hl)
+$c37a b7            or a
+$c37b 28 04         jr z,$c381
+$c37d 04            inc b
+$c37e 23            inc hl
+$c37f 18 f8         jr $c379
+$c381 e1            pop hl
+$c382 3e 40         ld a,$40
+$c384 90            sub b
+$c385 cb 3f         srl a
+$c387 83            add a,e
+$c388 5f            ld e,a
+$c389 7a            ld a,d
+$c38a ce 00         adc a,$00
+$c38c 57            ld d,a
+$c38d e5            push hl
+$c38e 21 80 f0      ld hl,$f080
+$c391 19            add hl,de
+$c392 eb            ex de,hl
+$c393 e1            pop hl
+$c394 7e            ld a,(hl)
+$c395 23            inc hl
+$c396 b7            or a
+$c397 28 cd         jr z,$c366
+$c399 12            ld (de),a
+$c39a 13            inc de
+$c39b 18 f7         jr $c394
 
-$0491 03 43 6f 6e 77 61 79 27   .Conway'
-$0499 73 20 47 61 6d 65 20 4f   s Game O
-$04a1 66 20 4c 69 66 65 00 05   f Life..
-$04a9 57 72 69 74 74 65 6e 20   Written 
-$04b1 42 79 20 42 75 63 6b 20   By Buck 
-$04b9 4d 63 47 69 62 62 6f 6e   McGibbon
-$04c1 79 00 07 41 64 64 69 74   y..Addit
-$04c9 69 6f 6e 61 6c 20 63 6f   ional co
-$04d1 64 69 6e 67 20 62 79 20   ding by 
-$04d9 43 6c 61 75 64 65 20 41   Claude A
-$04e1 49 00 0a 50 6c 65 61 73   I..Pleas
-$04e9 65 20 65 6e 74 65 72 20   e enter 
-$04f1 74 68 65 20 4c 46 53 52   the LFSR
-$04f9 20 73 65 65 64 2c 00 0c    seed,..
-$0501 74 6f 20 61 64 76 61 6e   to advan
-$0509 63 65 20 74 6f 20 6e 65   ce to ne
-$0511 78 74 20 64 69 67 69 74   xt digit
-$0519 20 70 72 65 73 73 20 52    press R
-$0521 55 4e 2f 53 54 4f 50 00   UN/STOP.
-$0529 12 53 69 6d 75 6c 61 74   .Simulat
-$0531 69 6f 6e 20 77 69 6c 6c   ion will
-$0539 20 73 74 61 72 74 20 61    start a
-$0541 66 74 65 72 20 74 68 65   fter the
-$0549 20 38 74 68 20 64 69 67    8th dig
-$0551 69 74 20 69 73 20 73 65   it is se
-$0559 74 00 16 54 6f 20 72 65   t..To re
-$0561 73 74 61 72 74 20 74 68   start th
-$0569 65 20 73 69 6d 75 6c 61   e simula
-$0571 74 69 6f 6e 20 70 72 65   tion pre
-$0579 73 73 20 52 55 4e 2f 53   ss RUN/S
-$0581 54 4f 50 00 18 50 72 65   TOP..Pre
-$0589 73 73 20 43 54 52 4c 2d   ss CTRL-
-$0591 43 20 74 6f 20 65 78 69   C to exi
-$0599 74 00 ff 2b c3 84 c2 8d   t.ˇ+√Ñ¬ç
-$05a1 5d b1 85                  ]±Ö
+$c39d 2b c3 84 c2 8d 5d b1 85   +√Ñ¬ç]±Ö
+$c3a5 03 43 6f 6e 77 61 79 27   .Conway'
+$c3ad 73 20 47 61 6d 65 20 4f   s Game O
+$c3b5 66 20 4c 69 66 65 00 05   f Life..
+$c3bd 57 72 69 74 74 65 6e 20   Written 
+$c3c5 42 79 20 42 75 63 6b 20   By Buck 
+$c3cd 4d 63 47 69 62 62 6f 6e   McGibbon
+$c3d5 79 00 07 41 64 64 69 74   y..Addit
+$c3dd 69 6f 6e 61 6c 20 63 6f   ional co
+$c3e5 64 69 6e 67 20 62 79 20   ding by 
+$c3ed 43 6c 61 75 64 65 20 41   Claude A
+$c3f5 49 00 0a 50 6c 65 61 73   I..Pleas
+$c3fd 65 20 65 6e 74 65 72 20   e enter 
+$c405 74 68 65 20 4c 46 53 52   the LFSR
+$c40d 20 73 65 65 64 2c 00 0c    seed,..
+$c415 74 6f 20 61 64 76 61 6e   to advan
+$c41d 63 65 20 74 6f 20 6e 65   ce to ne
+$c425 78 74 20 64 69 67 69 74   xt digit
+$c42d 20 70 72 65 73 73 20 52    press R
+$c435 55 4e 2f 53 54 4f 50 00   UN/STOP.
+$c43d 12 53 69 6d 75 6c 61 74   .Simulat
+$c445 69 6f 6e 20 77 69 6c 6c   ion will
+$c44d 20 73 74 61 72 74 20 61    start a
+$c455 66 74 65 72 20 74 68 65   fter the
+$c45d 20 38 74 68 20 64 69 67    8th dig
+$c465 69 74 20 69 73 20 73 65   it is se
+$c46d 74 00 16 54 6f 20 72 65   t..To re
+$c475 73 74 61 72 74 20 74 68   start th
+$c47d 65 20 73 69 6d 75 6c 61   e simula
+$c485 74 69 6f 6e 20 70 72 65   tion pre
+$c48d 73 73 20 52 55 4e 2f 53   ss RUN/S
+$c495 54 4f 50 00 18 50 72 65   TOP..Pre
+$c49d 73 73 20 43 54 52 4c 2d   ss CTRL-
+$c4a5 43 20 74 6f 20 65 78 69   C to exi
+$c4ad 74 00 ff                  t.ˇ
 
-$05ac 00 00 00 00 00 00 00      .......
+$d800 00                        .
+
+$dffa c3 00 c0      jp $c000
+$dffd c3 00 c0      jp $c000
+
+$0110 00 00 00 00 00 00 00 00   ........
+$0118 00                        .
