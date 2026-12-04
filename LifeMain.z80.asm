@@ -512,8 +512,8 @@ SEED_HEXADDR    .equ SCREEN_BASE + SEED_ROW * WIDTH + SEED_COL
 SEED_CURADDR    .equ SEED_HEXADDR - WIDTH               ; cursor row is just above
 CURSOR_CHAR     .equ $56
 BLINK_LOOPS     .equ 190    ; loop passes per cursor toggle (4 toggles/s = 2 blinks/s), tune it
-KEY_DEBOUNCE    .equ 20     ; key-free passes required before SPACE is accepted again
-DIGIT_DELAY     .equ 25             ; 1..255, x16 T-states of pause after each hex character
+KEY_DEBOUNCE    .equ 5      ; key-free passes required before RUN/STOP is accepted again
+DIGIT_DELAY     .equ 25     ; 1..255, x16 T-states of pause after each hex character
 
 SeedEntry:
                 ; Work on a copy that starts from the current seed
