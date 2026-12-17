@@ -55,7 +55,7 @@ RNDRESETTHRESH      .equ 1              ;Threshold for 0-255 random number to tr
         .segment "CODE"
         .org $C000
 
-Start:
+ColdStart:
                 LD      HL, LFSRSeedInit    ; default seed: ROM -> RAM
                 LD      DE, LFSRSeed
                 LD      BC, 8
@@ -64,6 +64,8 @@ Start:
                 CALL    CLEAR_SCREEN
                 CALL    SplashText
                 CALL    SeedEntry
+
+WarmStart:
                 CALL    CLEAR_SCREEN
 
 initBoard:
@@ -516,7 +518,7 @@ SEED_HEXADDR    .equ SCREEN_BASE + SEED_ROW * WIDTH + SEED_COL
 SEED_CURADDR    .equ SEED_HEXADDR - WIDTH               ; cursor row is just above
 CURSOR_CHAR     .equ $56
 BLINK_LOOPS     .equ 190    ; loop passes per cursor toggle (4 toggles/s = 2 blinks/s), tune it
-KEY_DEBOUNCE    .equ 20     ; key-free passes required before SPACE is accepted again
+KEY_DEBOUNCE    .equ 5     ; key-free passes required before SPACE is accepted again
 DIGIT_DELAY     .equ 25             ; 1..255, x16 T-states of pause after each hex character
 
 SeedEntry:
@@ -782,9 +784,10 @@ splashData:
         .segment "VECTORS"
         .org $D800
 vectorTop:       .byte       0        
+
         .org $DFFA
-                JP      Start           ; WARM start
-                JP      Start           ; COLD start
+                JP      WarmStart           ; WARM start
+                JP      ColdStart           ; COLD start
                 
 ; ---------------------------------------------------------------------------
 
