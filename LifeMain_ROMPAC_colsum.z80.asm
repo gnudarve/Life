@@ -128,9 +128,7 @@ initBoardRow:
                 LD      L, 0
                 LD      B, WIDTH
 initBoardCell:
-                PUSH    DE                  ; RandLFSR clobbers DE
-                CALL    RandLFSR            ; preserves HL, BC
-                POP     DE
+                CALL    RandLFSR            ; preserves HL, DE, BC
                 CP      256 / 4             ; 25% chance cell is alive
                 JR      NC, cellDead
                 LD      (HL), 1             ; cell alive
@@ -452,7 +450,7 @@ CLEAR_SCREEN:
 ;
 RandLFSR:
                 PUSH    HL
-                ;PUSH    DE
+                PUSH    DE
                 PUSH    BC
 
                 ld hl,LFSRSeed+4
@@ -494,7 +492,7 @@ RandLFSR:
                 ld (de),a
 
                 POP     BC
-                ;POP     DE
+                POP     DE
                 POP     HL
                 ret
 
