@@ -82,26 +82,7 @@ ColdStart:
 
 WarmStart:
                 CALL    CLEAR_SCREEN
-
-initBoard:
-                XOR     A                   ; generation 0 lives in half $00
-                LD      (srcHalf), A
-                LD      H, ROW0_PAGE
-                LD      C, HEIGHT
-initBoardRow:
-                LD      L, 0
-                LD      B, WIDTH
-initBoardCell:
-                CALL    RandLFSR            ; preserves HL, BC
-                CP      256 / 4             ; 25% chance cell is alive
-                LD      (HL), 0
-                JR      NC, cellDead
-                LD      (HL), 1             ; cell alive
-cellDead:       INC     L
-                DJNZ    initBoardCell       ; Complete the row
-                INC     H                   ; next row page
-                DEC     C
-                JR      NZ, initBoardRow    ; Complete the board
+                CALL    InitBoard
 
                 LD      HL, 0               ; Clear Generation counter
                 LD      (nGeneration), HL
@@ -111,7 +92,7 @@ mainLoop:
                 CALL    MONITOR_QUICKCK     ; Check For Break Char
                 JR      Z, mainLoop_cont    ;  no key
                 CP      $1B                 ;  RUN/STOP?
-                JP      Z, initBoard
+                JP      Z, WarmStart
                 CP      $03                 ;  CTRL-C?
                 JP      Z, exit_program
 
@@ -125,7 +106,7 @@ mainLoop_cont:
                 JP      C, mainLoop         ; HL < GENSBEFORERNDRESET -> no reset check
                 CALL    RandLFSR            ; Random (but rare) reset
                 CP      RNDRESETTHRESH
-                JP      C, initBoard
+                JP      C, WarmStart
                 JP      mainLoop
 
 exit_program:
@@ -133,6 +114,40 @@ exit_program:
                 JP      MONITOR_WARM
 
 ;***** Routines *****
+
+; ================================================================
+; InitBoard - seed board with random cells and draw them on screen
+;             each cell has 25% chance of being alive
+initBoard:
+                XOR     A                   ; generation 0 lives in half $00
+                LD      (srcHalf), A
+                LD      H, ROW0_PAGE
+                LD      DE, SCREEN_BASE + WIDTH ; skip the top margin row
+                LD      C, HEIGHT
+initBoardRow:
+                LD      L, 0
+                LD      B, WIDTH
+initBoardCell:
+                PUSH    DE                  ; RandLFSR clobbers DE
+                CALL    RandLFSR            ; preserves HL, BC
+                POP     DE
+                CP      256 / 4             ; 25% chance cell is alive
+                JR      NC, cellDead
+                LD      (HL), 1             ; cell alive
+                LD      A, LIVE_CHAR
+                JR      cellPut
+cellDead:
+                LD      (HL), 0             ; cell dead
+                LD      A, DEAD_CHAR
+cellPut:
+                LD      (DE), A             ; draw it
+                INC     DE                  ; next screen cell
+                INC     L                   ; next board cell
+                DJNZ    initBoardCell       ; Complete the row
+                INC     H                   ; next row page
+                DEC     C
+                JR      NZ, initBoardRow    ; Complete the board
+                RET
 
 ; ================================================================
 ; evolve - compute the next generation with running column sums,
