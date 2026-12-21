@@ -126,6 +126,10 @@ exit_program:
 initBoard:
                 XOR     A                   ; generation 0 lives in half $00
                 LD      (srcHalf), A
+                EXX
+                LD      HL, (LFSRSeed)      ; DE'HL' = generator state for the whole fill
+                LD      DE, (LFSRSeed+2)
+                EXX
                 LD      H, ROW0_PAGE
                 LD      DE, SCREEN_BASE + WIDTH ; skip the top margin row
                 LD      C, HEIGHT
@@ -133,7 +137,47 @@ initBoardRow:
                 LD      L, 0
                 LD      B, WIDTH
 initBoardCell:
-                CALL    RandLFSR            ; preserves HL, DE, BC
+                EXX                         ; RandLFSR inlined: 155 T per cell instead of 477
+                ; x ^= x << 8                       (DEHL = state, D = high byte)
+                LD      A, D
+                XOR     E
+                LD      D, A
+                LD      A, E
+                XOR     H
+                LD      E, A
+                LD      A, H
+                XOR     L
+                LD      H, A
+                ; x ^= x >> 9
+                LD      A, E
+                RRA
+                LD      A, H
+                RRA
+                XOR     L
+                LD      L, A
+                LD      A, D
+                RRA
+                LD      A, E
+                RRA
+                XOR     H
+                LD      H, A
+                LD      A, D                ; carry is 0 here (cleared by XOR)
+                RRA
+                XOR     E
+                LD      E, A
+                ; x ^= x << 23
+                LD      A, L
+                RRCA
+                AND     $80
+                XOR     E
+                LD      E, A
+                LD      A, H
+                RRA
+                LD      A, L
+                RRA
+                XOR     D
+                LD      D, A                ; A = D = random byte
+                EXX
                 CP      256 / 4             ; 25% chance cell is alive
                 JR      NC, cellDead
                 LD      (HL), 1             ; cell alive
@@ -150,6 +194,10 @@ cellPut:
                 INC     H                   ; next row page
                 DEC     C
                 JR      NZ, initBoardRow    ; Complete the board
+                EXX
+                LD      (LFSRSeed), HL      ; keep the advanced state, so each restart
+                LD      (LFSRSeed+2), DE    ;  gets a new board
+                EXX
                 RET
 
 ; ================================================================
@@ -449,66 +497,71 @@ CLEAR_SCREEN:
                 RET
           
                 
-; RandLFSR
+; RandLFSR - 32-bit xorshift (shifts 8,9,23), period 2^32-1
 ;
-; LFSRSeed  needs 8 bytes
+; LFSRSeed needs 4 bytes and must not be all zero (SeedEntry guarantees that).
+; Returns A = random byte.  Preserves BC, DE, HL.  Flags trashed.
+; 288 T-states including the CALL (the old 64-bit LFSR took 477); core is 147 T.
+; initBoard has its own inlined copy of the core that keeps the state in DE'HL'.
 ;
 RandLFSR:
-                PUSH    HL
-                PUSH    DE
-                PUSH    BC
-
-                ld hl,LFSRSeed+4
-                ld e,(hl)
-                inc hl
-                ld d,(hl)
-                inc hl
-                ld c,(hl)
-                inc hl
-                ld a,(hl)
-                ld b,a
-                rl e 
-                rl d
-                rl c 
-                rla
-                rl e 
-                rl d
-                rl c 
-                rla
-                rl e 
-                rl d
-                rl c 
-                rla
-                ld h,a
-                rl e 
-                rl d
-                rl c 
-                rla
-                xor b
-                rl e 
-                rl d
-                xor h
-                xor c
-                xor d
-                ld hl,LFSRSeed+6
-                ld de,LFSRSeed+7
-                ld bc,7
-                lddr
-                ld (de),a
-
-                POP     BC
-                POP     DE
-                POP     HL
-                ret
+                PUSH    HL                  ; 11
+                PUSH    DE                  ; 11
+                LD      HL, (LFSRSeed)      ; 16
+                LD      DE, (LFSRSeed+2)    ; 20
+                ; x ^= x << 8                       (DEHL = state, D = high byte)
+                LD      A, D
+                XOR     E
+                LD      D, A
+                LD      A, E
+                XOR     H
+                LD      E, A
+                LD      A, H
+                XOR     L
+                LD      H, A
+                ; x ^= x >> 9
+                LD      A, E
+                RRA
+                LD      A, H
+                RRA
+                XOR     L
+                LD      L, A
+                LD      A, D
+                RRA
+                LD      A, E
+                RRA
+                XOR     H
+                LD      H, A
+                LD      A, D                ; carry is 0 here (cleared by XOR)
+                RRA
+                XOR     E
+                LD      E, A
+                ; x ^= x << 23
+                LD      A, L
+                RRCA
+                AND     $80
+                XOR     E
+                LD      E, A
+                LD      A, H
+                RRA
+                LD      A, L
+                RRA
+                XOR     D
+                LD      D, A                ; A = D = random byte
+                LD      (LFSRSeed), HL      ; 16
+                LD      (LFSRSeed+2), DE    ; 20
+                POP     DE                  ; 10
+                POP     HL                  ; 10
+                RET                         ; 10
 
 ; ================================================================
 ; SeedEntry - let the user pick the LFSR seed by "stopping the clock"
 ;
-; Screen is blanked.  The 8 seed bytes are shown as "XX XX XX XX XX XX XX XX"
+; Screen is blanked.  The 4 seed bytes are shown as "XX XX XX XX"
 ; centered on the screen.  Every byte at or after the cursor spins (increments)
 ; as fast as the loop can go.  A "VV" cursor blinks 2x per second above the
 ; current byte.  SPACE freezes that byte and moves the cursor right.  After
-; the 8th byte is frozen the result is copied to LFSRSeed and we return.
+; the 4th byte is frozen the result is copied to LFSRSeed and we return.
 ;
 ; Auto-start: if no key is pressed for AUTOSTART_SECS, the bytes stop where
 ; they are and the simulation starts, so an unattended machine always ends
@@ -518,9 +571,9 @@ RandLFSR:
 ; ================================================================
 
 ; SeedEntry consts
-SEED_LEN        .equ 8
-SEED_TXTLEN     .equ SEED_LEN * 3 - 1                   ; "XX " x 8 minus last space = 23
-SEED_COL        .equ (WIDTH - SEED_TXTLEN) / 2          ; = 20
+SEED_LEN        .equ 4
+SEED_TXTLEN     .equ SEED_LEN * 3 - 1                   ; "XX " x 4 minus last space = 11
+SEED_COL        .equ (WIDTH - SEED_TXTLEN) / 2          ; = 26
 SEED_ROW        .equ 15                                 ; rows 14/15 are the middle of 0..29
 SEED_HEXADDR    .equ SCREEN_BASE + SEED_ROW * WIDTH + SEED_COL
 SEED_CURADDR    .equ SEED_HEXADDR - WIDTH               ; cursor row is just above
@@ -528,6 +581,8 @@ CURSOR_CHAR     .equ $56
 BLINK_LOOPS     .equ 120    ; loop passes per cursor toggle (4 toggles/s = 2 blinks/s), tune it
 KEY_DEBOUNCE    .equ 5      ; key-free passes required before RUN/STOP is accepted again
 DIGIT_DELAY     .equ 25     ; 1..255, x16 T-states of pause after each hex character
+SEED_BYTE_T     .equ 1062   ; T-states seedByte takes per byte with DIGIT_DELAY = 25 (hand count)
+SEED_PAD        .equ (8 - SEED_LEN) * SEED_BYTE_T / 26  ; seedPad loops: makes a pass as long as the old 8-byte pass
 AUTOSTART_SECS  .equ 30     ; seconds without a key press before the simulation starts by itself
 AUTOSTART_LOOPS .equ BLINK_LOOPS * 2 * AUTOSTART_SECS  ; seedLoop passes (2 blink toggles/s); must stay below 65536
 
@@ -550,7 +605,7 @@ SeedEntry:
                 CALL    drawCursor
 
 seedLoop:
-                ;--- Spin and display all 8 bytes.
+                ;--- Spin and display all SEED_LEN bytes.
                 ;    Locked bytes are redrawn but not incremented, so every pass takes
                 ;    (nearly) the same time and the blink rate stays constant.
                 LD      HL, seedWork
@@ -572,6 +627,14 @@ seedLocked:
                 LD      A, B
                 CP      SEED_LEN
                 JR      NZ, seedByte
+
+                ;--- Pad the pass to the length it had with 8 seed bytes, so that
+                ;    BLINK_LOOPS, KEY_DEBOUNCE and AUTOSTART_SECS keep their tuning.
+                LD      BC, SEED_PAD + 1    ; 10
+seedPad:        DEC     BC                  ; 6
+                LD      A, B                ; 4
+                OR      C                   ; 4
+                JR      NZ, seedPad         ; 12  (26 T per loop)
 
                 ;--- Cursor blink
                 LD      HL, (blinkCount)
@@ -644,7 +707,7 @@ seedAdvance:
                 JP      seedLoop
 
 seedDone:
-                ; An all-zero LFSR state never changes (RandLFSR would return 0
+                ; An all-zero xorshift state never changes (RandLFSR would return 0
                 ; forever, making every cell alive).  Keep the old seed in that case.
                 LD      HL, seedWork
                 LD      B, SEED_LEN
@@ -788,10 +851,10 @@ splashData:
                 .text   "to advance to next digit press RUN/STOP"
                 .byte   0
                 .byte   18
-                .text   "Simulation will start after the 8th digit is set"
+                .text   "Simulation will start after the 4th byte is set"
                 .byte   0
                 .byte   19
-                .text   "(or by itself after 1 minute)"
+                .text   "(or by itself after 30 seconds)"
                 .byte   0
                 .byte   22
                 .text   "To restart the simulation press RUN/STOP"
@@ -812,7 +875,7 @@ codeEnd:
 
 ; SeedEntry vars
 ; ---------------------------------------------------------------------------
-LFSRSeed:            .byte      $2B,$C3,$84,$C2,$8D,$5D,$B1,$85
+LFSRSeed:            .byte      $2B,$C3,$84,$C2
 seedWork:           .storage    SEED_LEN
 seedIdx:            .byte       0
 cursorChar:         .byte       0
