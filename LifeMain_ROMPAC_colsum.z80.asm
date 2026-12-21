@@ -304,7 +304,7 @@ cellC_put:
 
                 DJNZ    cellA
 
-;--- last cell of the row (column 63): its right neighbour is column 0
+;--- last cell of the row (column 63): its right neighbor is column 0
                 LD      A, L
                 AND     $80
                 LD      L, A                    ; column 0
