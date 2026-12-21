@@ -505,6 +505,10 @@ RandLFSR:
 ; current byte.  SPACE freezes that byte and moves the cursor right.  After
 ; the 8th byte is frozen the result is copied to LFSRSeed and we return.
 ;
+; Auto-start: if no key is pressed for AUTOSTART_SECS, the bytes stop where
+; they are and the simulation starts, so an unattended machine always ends
+; up running Life.  Any key press restarts the countdown.
+;
 ; Uses: AF, BC, DE, HL.  IX/IY are not touched (the monitor sees its own IY).
 ; ================================================================
 
@@ -516,9 +520,11 @@ SEED_ROW        .equ 15                                 ; rows 14/15 are the mid
 SEED_HEXADDR    .equ SCREEN_BASE + SEED_ROW * WIDTH + SEED_COL
 SEED_CURADDR    .equ SEED_HEXADDR - WIDTH               ; cursor row is just above
 CURSOR_CHAR     .equ $56
-BLINK_LOOPS     .equ 190    ; loop passes per cursor toggle (4 toggles/s = 2 blinks/s), tune it
-KEY_DEBOUNCE    .equ 5     ; key-free passes required before SPACE is accepted again
-DIGIT_DELAY     .equ 25             ; 1..255, x16 T-states of pause after each hex character
+BLINK_LOOPS     .equ 120    ; loop passes per cursor toggle (4 toggles/s = 2 blinks/s), tune it
+KEY_DEBOUNCE    .equ 5      ; key-free passes required before RUN/STOP is accepted again
+DIGIT_DELAY     .equ 25     ; 1..255, x16 T-states of pause after each hex character
+AUTOSTART_SECS  .equ 30     ; seconds without a key press before the simulation starts by itself
+AUTOSTART_LOOPS .equ BLINK_LOOPS * 2 * AUTOSTART_SECS  ; seedLoop passes (2 blink toggles/s); must stay below 65536
 
 SeedEntry:
                 ; Work on a copy that starts from the current seed
@@ -532,6 +538,8 @@ SeedEntry:
                 LD      (keyHeld), A        ; no key held yet
                 LD      HL, BLINK_LOOPS
                 LD      (blinkCount), HL
+                LD      HL, AUTOSTART_LOOPS ; start the auto-start countdown
+                LD      (idleCount), HL
                 LD      A, CURSOR_CHAR
                 LD      (cursorChar), A
                 CALL    drawCursor
@@ -577,6 +585,14 @@ seedSetCur:     LD      (cursorChar), A
 seedNoBlink:
                 LD      (blinkCount), HL
 
+                ;--- Auto-start countdown (reset by any key below)
+                LD      HL, (idleCount)
+                DEC     HL
+                LD      (idleCount), HL
+                LD      A, H
+                OR      L
+                JP      Z, seedDone         ; nobody at the keyboard: start with the bytes as they are
+
                 ;--- Keyboard, with debounce/hold detection
                 ;    keyHeld > 0 means a key was seen recently; RUN/STOP only counts
                 ;    once the keyboard has been quiet for KEY_DEBOUNCE passes.
@@ -584,6 +600,8 @@ seedNoBlink:
                 CALL    MONITOR_QUICKCK
                 JR      Z, seedNoKey        ; no key: count down the hold timer
                 LD      B, A                ; save key
+                LD      HL, AUTOSTART_LOOPS ; someone is here: restart the auto-start countdown
+                LD      (idleCount), HL
                 LD      A, (keyHeld)
                 OR      A
                 LD      A, KEY_DEBOUNCE
@@ -770,6 +788,9 @@ splashData:
                 .byte   18
                 .text   "Simulation will start after the 8th digit is set"
                 .byte   0
+                .byte   19
+                .text   "(or by itself after 1 minute)"
+                .byte   0
                 .byte   22
                 .text   "To restart the simulation press RUN/STOP"
                 .byte   0
@@ -802,6 +823,7 @@ seedIdx:            .byte       0
 cursorChar:         .byte       0
 blinkCount:         .word       0
 keyHeld:            .byte       0
+idleCount:          .word       0           ; auto-start countdown, in seedLoop passes
 
 ; Main program vars
 ; ---------------------------------------------------------------------------
