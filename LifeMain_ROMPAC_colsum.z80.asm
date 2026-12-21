@@ -1,6 +1,6 @@
 ; ================================================================
 ;
-; Conway's Game of Life for the Exidy Sorcerer 
+; Conway's Game of Life for the Exidy Sorcerer - ROM PAC version
 ;
 ; MIT License
 ;
