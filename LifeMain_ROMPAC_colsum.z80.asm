@@ -86,7 +86,6 @@ WarmStart:
 
                 LD      HL, 0               ; Clear Generation counter
                 LD      (nGeneration), HL
-                CALL    printBoard          ; show generation 0 (evolve draws all later ones)
 
 mainLoop:
                 CALL    MONITOR_QUICKCK     ; Check For Break Char
